@@ -26,7 +26,7 @@ from a2a.server.cluster.task_store import (
 )
 from a2a.server.cluster.version import TaskVersion
 from a2a.server.context import ServerCallContext
-from a2a.server.events.event_queue import StoredEvent
+from a2a.server.events.event_queue import TaskEvent
 from a2a.server.models import (
     Base,
     TaskEventModel,
@@ -137,7 +137,7 @@ class VersionedDatabaseTaskStore(VersionedTaskStore):
         self,
         task: Task,
         *,
-        event: StoredEvent | None = None,
+        event: TaskEvent | None = None,
         prev: Task | None = None,
         prev_version: TaskVersion,
         context: ServerCallContext,
@@ -174,7 +174,7 @@ class VersionedDatabaseTaskStore(VersionedTaskStore):
         self,
         task: Task,
         *,
-        event: StoredEvent | None,
+        event: TaskEvent | None,
         prev_version: TaskVersion,
         owner: str,
     ) -> TaskVersion:
@@ -239,7 +239,7 @@ class VersionedDatabaseTaskStore(VersionedTaskStore):
     async def update(
         self,
         task_id: str,
-        change: Callable[[Task], StoredEvent | None],
+        change: Callable[[Task], TaskEvent | None],
         *,
         context: ServerCallContext,
     ) -> StoredTask | None:
@@ -269,7 +269,7 @@ class VersionedDatabaseTaskStore(VersionedTaskStore):
     async def _update_once(
         self,
         task_id: str,
-        change: Callable[[Task], StoredEvent | None],
+        change: Callable[[Task], TaskEvent | None],
         owner: str,
     ) -> StoredTask | None:
         async with self._db.async_session_maker.begin() as session:
